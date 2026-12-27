@@ -82,18 +82,27 @@ a.u, .article p a:not(.button) { text-decoration: underline; text-underline-offs
 .thumb .mark { width: 55%; }
 
 /* ---------- menu: the printed card, three panels in a red frame. Same colours in dark mode. ---------- */
-.content.menu { margin-left: min(20rem, 33vw); padding: 0; background: #6d1e1b; display: flex; }
+.content.menu { margin-left: min(20rem, 33vw); min-width: 0; padding: 0; background: #6d1e1b; display: flex; flex-direction: column; }
 .menu-empty { padding: 3.5rem 1.5rem; color: #efe1bf; }
-.card-menu { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; padding: .75rem; font-family: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", sans-serif; }
-.sheet { display: flex; flex-direction: column; min-width: 0; padding: 2.5rem clamp(1.25rem, 2.2vw, 2.5rem); background: #efebe2; color: #1d1c1b; }
-.sheet-logo { width: min(12rem, 65%); margin: 0 auto 2rem; color: #6d1e1b; }
-.sheet h1 { font-size: 1.125rem; font-weight: 600; text-align: center; text-transform: uppercase; margin-bottom: 2rem; }
-.course + .course { margin-top: 3rem; }
-.course h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; margin-bottom: 1.25rem; }
+.deck { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.deck-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; gap: .5rem; padding: .75rem; background: #6d1e1b; color: #efe1bf; }
+.deck-bar button { font: 700 .8125rem/1 "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", sans-serif; min-width: 44px; min-height: 44px; padding: 0 1rem; border: 1px solid rgb(239 225 191 / .55); border-radius: 999px; background: none; color: inherit; text-transform: uppercase; cursor: pointer; }
+.deck-bar button[aria-current="true"] { background: #efebe2; border-color: #efebe2; color: #6d1e1b; }
+.deck-bar .arrow { font-size: 1.125rem; }
+.deck-bar button:disabled { opacity: .35; cursor: default; }
+/* One card in the middle, the edges of its neighbours showing. Without the script it still swipes. */
+.card-menu { --card: min(30rem, 100% - 2.5rem); flex: 1; display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: .25rem calc((100% - var(--card)) / 2) .75rem; font-family: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", sans-serif; }
+.card-menu:focus-visible { outline: 3px solid #efe1bf; outline-offset: -3px; }
+.sheet { flex: 0 0 var(--card); scroll-snap-align: center; display: flex; flex-direction: column; min-width: 0; padding: 2rem clamp(1.25rem, 2.2vw, 2.5rem); border-radius: var(--radius); background: #efebe2; color: #1d1c1b; transition: opacity .3s ease; }
+.card-menu.live .sheet:not(.on) { opacity: .55; cursor: pointer; }
+.sheet-logo { width: min(9rem, 55%); margin: 0 auto 1.25rem; color: #6d1e1b; }
+.sheet h1 { font-size: 1.125rem; font-weight: 600; text-align: center; text-transform: uppercase; margin-bottom: 1.25rem; }
+.course + .course { margin-top: 2rem; }
+.course h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; margin-bottom: .5rem; }
 .art-braud { --m: url("../img/menu/braud.png"); display: inline-block; width: 3.9rem; aspect-ratio: 219 / 62; }
 .course h2 .art-braud { text-transform: none; margin-left: .15em; }
 .course ul { list-style: none; }
-.dish { display: flex; align-items: flex-start; gap: .75rem; padding: .625rem 0; border-bottom: 1px solid #1d1c1b; }
+.dish { display: flex; align-items: flex-start; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid #1d1c1b; }
 .dish > img { width: 48px; height: 48px; flex: none; object-fit: cover; }
 .what { flex: 1; min-width: 0; }
 .dish h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; text-transform: uppercase; }
@@ -173,6 +182,7 @@ blockquote { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.35; fon
     .content { margin-left: 0; padding: 1.25rem 1.5rem 3rem; min-height: 0; }
     body:has(.menu) .side { padding-bottom: 1rem; }
     .content.menu { margin-left: 0; padding: 0; }
+    .deck-bar .arrow { display: none; }
     .masonry { columns: 1; }
     .visit { grid-template-columns: 1fr; }
 }

@@ -7,7 +7,11 @@ PHP + SQLite, no framework and no build step. Needs PHP 8.1+ with pdo_sqlite and
 XAMPP: `sudo /opt/lampp/lampp startapache`, then open http://localhost/sanoma/
 Without Apache: `/opt/lampp/bin/php -S localhost:8000 router.php`, then open http://localhost:8000/
 
-Dashboard: `/admin/`. The first visit asks you to create the admin account (localhost only).
+Dashboard: `/admin/`. The first visit asks you to create the admin account.
+
+On localhost this works right away. On a live server, first create the file `data/setup.key` (for example in the
+hosting file manager) containing a secret of at least 12 characters. The page then asks for it, and deletes the file
+once the account exists.
 
 ## Pages
 
