@@ -38,6 +38,11 @@ function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES
 
 function redirect(string $path): never { header('Location: ' . url($path)); exit; }
 
+function has_price_label(PDO $pdo): bool
+{
+    return (bool) $pdo->query("SELECT 1 FROM pragma_table_info('menu_items') WHERE name = 'price_label'")->fetch();
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -77,6 +82,10 @@ function db(): PDO
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 6) {
         require_once __DIR__ . '/schema.php';
         add_starter_slides($pdo);
+    }
+    if (!has_price_label($pdo)) {
+        require_once __DIR__ . '/schema.php';
+        add_printed_menu($pdo);
     }
     return $pdo;
 }
@@ -171,6 +180,13 @@ function ordered_categories(array $names): array
 }
 
 function rupiah(int $n): string { return 'Rp ' . number_format($n, 0, ',', '.'); }
+
+/** Menu prices follow the printed menu: in thousands, unless the item has its own price text. */
+function menu_price(array $item): string
+{
+    if ($item['price_label'] !== '') return $item['price_label'];
+    return str_replace('.', ',', (string) ((int) $item['price'] / 1000));
+}
 
 function format_date(string $date): string
 {

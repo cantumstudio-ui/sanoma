@@ -4,7 +4,7 @@ require __DIR__ . '/../inc/admin.php';
 require_login();
 
 $edit = is_string($_GET['edit'] ?? null) ? $_GET['edit'] : '';
-$item = ['id' => 0, 'name' => '', 'category' => '', 'description' => '', 'price' => '', 'photo' => null, 'available' => 1, 'featured' => 0, 'sort' => 0];
+$item = ['id' => 0, 'name' => '', 'category' => '', 'description' => '', 'price' => '', 'price_label' => '', 'photo' => null, 'available' => 1, 'featured' => 0, 'sort' => 0];
 if ($edit !== '' && $edit !== 'new') {
     $item = q('SELECT * FROM menu_items WHERE id = ?', [(int) $edit])->fetch();
     if (!$item) { flash('Item not found.', 'err'); redirect('admin/menu.php'); }
@@ -90,7 +90,7 @@ if (is_post()) {
 
     $item = array_merge($item, [
         'name' => post('name'), 'category' => post('category'), 'description' => post('description'),
-        'price' => post('price'), 'sort' => (int) post('sort'),
+        'price' => post('price'), 'price_label' => post('price_label'), 'sort' => (int) post('sort'),
         'available' => empty($_POST['available']) ? 0 : 1, 'featured' => empty($_POST['featured']) ? 0 : 1,
     ]);
     if ($item['name'] === '' || $item['category'] === '') {
@@ -100,11 +100,11 @@ if (is_post()) {
     } else {
         try {
             [$photo, $old] = photo_change('photo', $item['photo']);
-            $data = [$item['name'], $item['category'], $item['description'], (int) $item['price'], $photo, $item['available'], $item['featured'], $item['sort']];
+            $data = [$item['name'], $item['category'], $item['description'], (int) $item['price'], $photo, $item['available'], $item['featured'], $item['sort'], $item['price_label']];
             if ($item['id']) {
-                q('UPDATE menu_items SET name=?, category=?, description=?, price=?, photo=?, available=?, featured=?, sort=? WHERE id=?', [...$data, $item['id']]);
+                q('UPDATE menu_items SET name=?, category=?, description=?, price=?, photo=?, available=?, featured=?, sort=?, price_label=? WHERE id=?', [...$data, $item['id']]);
             } else {
-                q('INSERT INTO menu_items (name, category, description, price, photo, available, featured, sort) VALUES (?,?,?,?,?,?,?,?)', $data);
+                q('INSERT INTO menu_items (name, category, description, price, photo, available, featured, sort, price_label) VALUES (?,?,?,?,?,?,?,?,?)', $data);
             }
             delete_upload($old);
             flash('Item "' . $item['name'] . '" saved.');
@@ -131,6 +131,7 @@ if ($edit !== ''):
             <div class="field"><label for="price">Price (Rp)</label><input type="number" id="price" name="price" required min="0" step="1" inputmode="numeric" value="<?= e((string) $item['price']) ?>"></div>
             <div class="field"><label for="sort">Order</label><input type="number" id="sort" name="sort" value="<?= (int) $item['sort'] ?>"><small>Lower numbers show first.</small></div>
         </div>
+        <div class="field"><label for="price_label">Price text on the menu (optional)</label><input id="price_label" name="price_label" maxlength="60" value="<?= e($item['price_label']) ?>" placeholder="27 / 29"><small>Replaces the price on the website. Separate lines with " · ".</small></div>
         <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="3"><?= e($item['description']) ?></textarea></div>
         <?php photo_field('photo', 'Item photo', $item['photo']) ?>
         <?php switch_field('available', 'Available', (bool) $item['available']) ?>
@@ -154,7 +155,7 @@ else:
                 <td><?php if ($row['photo']): ?><img class="mini" src="<?= e(photo_url($row['photo'])) ?>" alt=""><?php else: ?><span class="mini"></span><?php endif ?></td>
                 <td><?= e($row['name']) ?><?= $row['featured'] ? ' <span class="badge">favourite</span>' : '' ?></td>
                 <td><?= e($row['category']) ?></td>
-                <td><?= rupiah((int) $row['price']) ?></td>
+                <td><?= $row['price_label'] !== '' ? e($row['price_label']) : rupiah((int) $row['price']) ?></td>
                 <td><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                     <input type="hidden" name="action" value="toggle"><button class="toggle" role="switch" aria-checked="<?= $row['available'] ? 'true' : 'false' ?>" aria-label="Availability of <?= e($row['name']) ?>"><span></span><?= $row['available'] ? 'Available' : 'Sold out' ?></button></form></td>
                 <td class="ops">

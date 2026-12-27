@@ -30,8 +30,8 @@ function install_schema(PDO $pdo): void
     foreach ([
         'tagline'   => "Coffee & Matcha Bar",
         'hours'     => "Setiap hari\n08.00 – 22.00",
-        'address'   => "Alamat toko\n(isi lewat dashboard)",
-        'maps_url'  => '',
+        'address'   => "North CBD Kota Wisata, NC.10 No.03\nCiangsana, Kec. Gn. Putri\nKabupaten Bogor, Jawa Barat 16968",
+        'maps_url'  => 'https://www.google.com/maps?q=SANOMA+Coffee+%26+Matcha+Bar,+North+CBD+Kota+Wisata,+NC.10+No.03,+Ciangsana,+Kec.+Gn.+Putri,+Kabupaten+Bogor,+Jawa+Barat+16968&ftid=0x2e699300349163df:0xd24570abd6f9fd56',
         'instagram' => '',
         'whatsapp'  => '',
         'about'     => "Sanōma adalah bar kopi dan matcha.\n\nCeritakan kisah toko kamu di sini — teks ini bisa diubah lewat dashboard, menu Pengaturan.",
@@ -176,5 +176,78 @@ function add_starter_slides(PDO $pdo): void
         }
         $pdo->exec('PRAGMA user_version = 6');
     }
+    $pdo->exec('COMMIT');
+}
+
+/**
+ * Adds price_label (for prices such as "27 / 29") and loads the printed menu.
+ * The starter sample items are replaced; anything added or edited in the dashboard is kept.
+ */
+function add_printed_menu(PDO $pdo): void
+{
+    $pdo->exec('BEGIN IMMEDIATE');
+    if (has_price_label($pdo)) {
+        $pdo->exec('COMMIT');
+        return;
+    }
+    $pdo->exec('ALTER TABLE menu_items ADD COLUMN price_label TEXT NOT NULL DEFAULT ""');
+
+    $drop = $pdo->prepare('DELETE FROM menu_items WHERE name = ? AND description = ? AND price = ? AND photo IS NULL');
+    foreach ([
+        ['Espresso', 'Sample item. Replace it in the dashboard.', 20000],
+        ['Sanōma Iced Milk Coffee', 'Espresso, fresh milk, palm sugar.', 28000],
+        ['Americano', 'Hot or iced.', 25000],
+        ['Matcha Latte', 'Matcha and fresh milk.', 35000],
+        ['Usucha', 'Thin matcha, whisked with a chasen.', 32000],
+        ['Butter Croissant', 'Sample pastry.', 27000],
+    ] as $row) $drop->execute($row);
+
+    if (!$pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn()) {
+        $add = $pdo->prepare('INSERT INTO menu_items (name, category, description, price, price_label, sort) VALUES (?,?,?,?,?,?)');
+        $sort = 0;
+        foreach ([
+            'Coffee' => [
+                ['Espresso', 'Single / Double', 27000],
+                ['Black', 'Hot / Ice', 27000, '27 / 29'],
+                ['White', 'Hot / Ice', 36000, '36 / 38'],
+                ['Mocha', 'Hot / Ice', 48000, '48 / 51'],
+                ['Cafe Orange', 'Ice only', 36000],
+                ['Montblanc', 'Single / Double', 38000],
+                ['Dirty Latte', '', 43000],
+                ['Sanōma Aren Latte', 'Ice only', 33000],
+                ['Sanōma Cloud Latte', 'Hot / Ice', 36000],
+                ['Coffee Filter', 'Hand drip', 45000, 'Tier 1 45 · Tier 2 65 · Tier 3 ask'],
+            ],
+            'Matcha' => [
+                ['Usucha', 'Hot / Ice', 52000, '52 / 55'],
+                ['Ceremonial Matcha', 'Ice only', 62000],
+                ['Ube Matcha', 'Ice only', 73000],
+                ['Ceremonial Cloud Matcha', 'Hot / Ice', 70000],
+                ['Hojicha Latte', 'Ice only', 58000],
+                ['Alt Milk', '', 8000, 'Oat 8 · Soy 10'],
+            ],
+            'Others' => [
+                ['Chocolate', 'Hot / Ice', 35000, '35 / 38'],
+                ['Choco-Nut Cloud', 'Ice only', 43000],
+                ['Cascara Fizz', 'Ice', 33000],
+                ['Mineral Water', 'Mineral bottle', 10000],
+            ],
+            'Pastry by BRAUD' => [
+                ['Plain Croissant', '', 30000],
+                ['Pain au Choco', '', 35000],
+                ['Glazed Cinnamon Roll', '', 35000],
+                ['Kouign Amann', '', 35000],
+                ['Banana Bread', '', 30000],
+            ],
+        ] as $category => $items) {
+            foreach ($items as $item) $add->execute([$item[0], $category, $item[1], $item[2], $item[3] ?? '', ++$sort]);
+        }
+        $set = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+        $set->execute(['category_order', json_encode(['Coffee', 'Matcha', 'Others', 'Pastry by BRAUD'])]);
+    }
+
+    $set = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+    $set->execute(['menu_note', 'Prices in thousands of rupiah, exclusive of 10% tax and 2.5% service charge.']);
+    $set->execute(['menu_story', "Every selection begins with thoughtful choices of ingredients and products that we believe are worth sharing. Our classic coffee-based beverages are made using coffee beans from Two Hands Full, a specialty coffee roastery based in Bandung.\n\nFor our matcha selection, we use ceremonial-grade matcha as the foundation of both our traditional and fusion creations.\n\nAlongside our beverages, we have chosen BRAUD as our pastry partner, offering a selection of pastries to accompany your everyday coffee and matcha moments.\n\nWe believe that a good experience comes from the little things — carefully chosen ingredients, good products, and thoughtful preparation."]);
     $pdo->exec('COMMIT');
 }

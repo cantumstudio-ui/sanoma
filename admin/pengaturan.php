@@ -10,7 +10,7 @@ $pageTexts = [
     'text_press_empty' => 'Press: when empty', 'text_blog_empty' => 'Journal: when empty', 'text_events_empty' => 'Events: when empty', 'text_menu_empty' => 'Menu: when empty',
 ];
 $texts = ['site_name', 'tagline', 'description', 'cta_label', ...array_map(fn($k) => "nav_$k", $nav),
-    'about_title', 'about', 'hours_title', 'hours', 'location_title', 'address', 'maps_url', 'instagram', 'whatsapp', 'lock_title', 'lock_message', 'slide_seconds', 'booking_max', ...array_keys($pageTexts)];
+    'about_title', 'about', 'hours_title', 'hours', 'location_title', 'address', 'maps_url', 'instagram', 'whatsapp', 'lock_title', 'lock_message', 'slide_seconds', 'booking_max', 'menu_note', 'menu_story', ...array_keys($pageTexts)];
 $switches = ['lock', 'show_tentang', 'show_booking', 'show_store', 'show_press', 'show_blog', 'show_events', 'loader', 'loader_refresh'];
 $images = ['lock_photo' => 'upload_image', 'logo' => 'upload_logo', 'loader_image' => 'upload_logo', 'hero' => 'upload_image', 'about_photo' => 'upload_image'];
 $required = ['site_name' => 'Shop name'];
@@ -124,6 +124,11 @@ show_error($error);
         <?php text_field('about_title', 'Heading (optional)', $values['about_title']) ?>
         <?php photo_field('about_photo', 'Photo', $values['about_photo'] ?: null) ?>
         <div class="field"><label for="about">Your story</label><textarea id="about" name="about" rows="8"><?= e($values['about']) ?></textarea></div>
+    </section>
+
+    <section class="card"><h2>Menu page</h2>
+        <?php text_field('menu_note', 'Note under the prices (tax and service)', $values['menu_note'], 'maxlength="200"') ?>
+        <div class="field"><label for="menu_story">Story under the menu (optional)</label><textarea id="menu_story" name="menu_story" rows="8"><?= e($values['menu_story']) ?></textarea></div>
     </section>
 
     <section class="card"><h2>Page text</h2>
