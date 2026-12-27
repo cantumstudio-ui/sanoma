@@ -192,6 +192,15 @@ function add_printed_menu(PDO $pdo): void
     }
     $pdo->exec('ALTER TABLE menu_items ADD COLUMN price_label TEXT NOT NULL DEFAULT ""');
 
+    // A database made before the address was known still holds the placeholder. A typed address is kept.
+    $old = ["Shop address\n(add it in the dashboard)", "Alamat toko\n(isi lewat dashboard)"];
+    $fill = $pdo->prepare('UPDATE settings SET value = ? WHERE key = ? AND value IN (?, ?)');
+    $fill->execute(["North CBD Kota Wisata, NC.10 No.03\nCiangsana, Kec. Gn. Putri\nKabupaten Bogor, Jawa Barat 16968", 'address', ...$old]);
+    if ($fill->rowCount()) {
+        $pdo->prepare("UPDATE settings SET value = ? WHERE key = 'maps_url' AND value = ''")
+            ->execute(['https://www.google.com/maps?q=SANOMA+Coffee+%26+Matcha+Bar,+North+CBD+Kota+Wisata,+NC.10+No.03,+Ciangsana,+Kec.+Gn.+Putri,+Kabupaten+Bogor,+Jawa+Barat+16968&ftid=0x2e699300349163df:0xd24570abd6f9fd56']);
+    }
+
     $drop = $pdo->prepare('DELETE FROM menu_items WHERE name = ? AND description = ? AND price = ? AND photo IS NULL');
     foreach ([
         ['Espresso', 'Sample item. Replace it in the dashboard.', 20000],
