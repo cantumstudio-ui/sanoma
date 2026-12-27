@@ -9,9 +9,8 @@ Without Apache: `/opt/lampp/bin/php -S localhost:8000 router.php`, then open htt
 
 Dashboard: `/admin/`. The first visit asks you to create the admin account.
 
-On localhost this works right away. On a live server, first create the file `data/setup.key` (for example in the
-hosting file manager) containing a secret of at least 12 characters. The page then asks for it, and deletes the file
-once the account exists.
+On localhost this works right away. On a live server it needs a one-time link, `/admin/setup?token=...`: put the
+SHA-256 hash of a long random token and an expiry time in `admin/setup.php`. The link stops working once an account exists.
 
 ## Pages
 
