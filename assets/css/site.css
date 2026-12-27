@@ -81,33 +81,38 @@ a.u, .article p a:not(.button) { text-decoration: underline; text-underline-offs
 .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .thumb .mark { width: 55%; }
 
-/* ---------- menu: a typeset list, like the printed card ---------- */
-html:has(.menu) { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html:has(.menu) { scroll-behavior: auto; } }
-.content.menu { --gutter: 4vw; }
-.jump { position: sticky; top: 0; z-index: 5; display: flex; gap: .5rem; overflow-x: auto; padding: .75rem 0; margin-bottom: 1.5rem; background: var(--bg); border-bottom: 1px solid var(--line); scrollbar-width: none; }
-.jump a { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--muted); border-radius: 999px; font-size: .8125rem; font-weight: 700; text-transform: uppercase; }
-.jump a:hover { background: var(--beige); border-color: var(--beige); color: #171716; }
-.jump a:focus-visible { outline-offset: -5px; }
-.courses { columns: 2 19rem; column-gap: 3.5rem; }
-.course { break-inside: avoid; padding-bottom: 3rem; scroll-margin-top: 5rem; }
-.course h2 { font-size: 1.25rem; font-weight: 700; text-transform: uppercase; color: var(--accent); padding-bottom: .5rem; border-bottom: 2px solid currentColor; }
+/* ---------- menu: the printed card, three panels in a red frame. Same colours in dark mode. ---------- */
+.content.menu { margin-left: min(20rem, 33vw); padding: 0; background: #6d1e1b; display: flex; }
+.menu-empty { padding: 3.5rem 1.5rem; color: #efe1bf; }
+.card-menu { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; padding: .75rem; font-family: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", sans-serif; }
+.sheet { display: flex; flex-direction: column; min-width: 0; padding: 2.5rem clamp(1.25rem, 2.2vw, 2.5rem); background: #efebe2; color: #1d1c1b; }
+.sheet-logo { width: min(12rem, 65%); margin: 0 auto 2rem; color: #6d1e1b; }
+.sheet h1 { font-size: 1.125rem; font-weight: 600; text-align: center; text-transform: uppercase; margin-bottom: 2rem; }
+.course + .course { margin-top: 3rem; }
+.course h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; margin-bottom: 1.25rem; }
+.art-braud { --m: url("../img/menu/braud.png"); display: inline-block; width: 3.9rem; aspect-ratio: 219 / 62; }
+.course h2 .art-braud { text-transform: none; margin-left: .15em; }
 .course ul { list-style: none; }
-.dish { display: flex; align-items: flex-start; gap: 1rem; padding: .875rem 0; border-bottom: 1px solid var(--line); }
-.dish > img { width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: var(--radius); }
+.dish { display: flex; align-items: flex-start; gap: .75rem; padding: .625rem 0; border-bottom: 1px solid #1d1c1b; }
+.dish > img { width: 48px; height: 48px; flex: none; object-fit: cover; }
 .what { flex: 1; min-width: 0; }
-.dish h3 { font-size: 1rem; font-weight: 500; line-height: 1.4; text-transform: uppercase; }
-.price { font-weight: 500; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dish h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; text-transform: uppercase; }
+.desc { font-size: .75rem; line-height: 1.4; }
+.price { font-size: 1rem; font-weight: 600; line-height: 1.35; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .price span { display: block; }
-.price span:not(:only-child) { font-size: .8125rem; }
-.desc { font-size: .8125rem; color: var(--muted); margin-top: .125rem; }
-.tag { display: inline-block; margin-top: .5rem; border: 1px solid var(--muted); font-size: .6875rem; text-transform: uppercase; letter-spacing: .1em; padding: .125rem .5rem; }
-.soldout h3 { text-decoration: line-through; }
-.soldout h3, .soldout .price { color: var(--muted); }
+.price small { font-size: .75rem; font-weight: 400; }
+.tag { display: inline-block; margin-top: .25rem; border: 1px solid currentColor; font-size: .6875rem; text-transform: uppercase; padding: 0 .5rem; }
+.soldout h3, .soldout .price { text-decoration: line-through; color: #5c5851; }
 .soldout img { filter: grayscale(1); }
-.menu-note { font-size: .8125rem; color: var(--muted); max-width: 36rem; }
-.story-note { max-width: 36rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .875rem; }
-.story-note p + p { margin-top: 1em; }
+.sheet-foot { margin-top: auto; padding-top: 2.5rem; text-align: center; }
+.art-hand { --m: url("../img/menu/hand.png"); width: 4.25rem; aspect-ratio: 295 / 340; margin: 0 auto 1.25rem; color: #6d1e1b; }
+.menu-note { font-size: .75rem; max-width: 15rem; margin: 0 auto; }
+.sheet-wordmark { width: 85%; max-width: 15rem; margin: 3.5rem auto 2rem; color: #6d1e1b; }
+.story-note { font-size: .8125rem; line-height: 1.5; text-align: center; }
+.story-note p + p { margin-top: 1.25em; }
+.story-note p:last-child:not(:only-child) { font-weight: 600; }
+.partners { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; margin-top: auto; padding-top: 2.5rem; }
+.art-twohands { --m: url("../img/menu/twohands.png"); display: inline-block; width: 9.5rem; aspect-ratio: 622 / 38; }
 
 .masonry { columns: 3 14rem; column-gap: 1.75rem; }
 .story { break-inside: avoid; margin-bottom: 2.25rem; }
@@ -166,7 +171,8 @@ blockquote { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.35; fon
     .hero:not(.hero-brand)::after { background: rgb(0 0 0 / .5); }
     .hero-brand .mark { width: 62vw; translate: 0 -4vh; animation: none; opacity: .14; }
     .content { margin-left: 0; padding: 1.25rem 1.5rem 3rem; min-height: 0; }
-    .jump { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+    body:has(.menu) .side { padding-bottom: 1rem; }
+    .content.menu { margin-left: 0; padding: 0; }
     .masonry { columns: 1; }
     .visit { grid-template-columns: 1fr; }
 }

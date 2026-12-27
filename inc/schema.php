@@ -216,30 +216,30 @@ function add_printed_menu(PDO $pdo): void
         $sort = 0;
         foreach ([
             'Coffee' => [
-                ['Espresso', 'Single / Double', 27000],
-                ['Black', 'Hot / Ice', 27000, '27 / 29'],
-                ['White', 'Hot / Ice', 36000, '36 / 38'],
-                ['Mocha', 'Hot / Ice', 48000, '48 / 51'],
-                ['Cafe Orange', 'Ice only', 36000],
-                ['Montblanc', 'Single / Double', 38000],
+                ['Espresso', 'Single/Double', 27000],
+                ['Black', 'Hot/Ice', 27000, '27/29'],
+                ['White', 'Hot/Ice', 36000, '36/38'],
+                ['Mocha', 'Hot/Ice', 48000, '48/51'],
+                ['Cafe Orange', 'Ice Only', 36000],
+                ['Montblanc', 'Single/Double', 38000],
                 ['Dirty Latte', '', 43000],
-                ['Sanōma Aren Latte', 'Ice only', 33000],
-                ['Sanōma Cloud Latte', 'Hot / Ice', 36000],
-                ['Coffee Filter', 'Hand drip', 45000, 'Tier 1 45 · Tier 2 65 · Tier 3 ask'],
+                ['Sanoma Aren Latte', 'Ice Only', 33000],
+                ['Sanoma Cloud Latte', 'Hot/Ice', 36000],
+                ['Coffee Filter', 'Hand Drip', 45000, 'Tier 1 45 · Tier 2 65 · Tier 3 ask'],
             ],
             'Matcha' => [
-                ['Usucha', 'Hot / Ice', 52000, '52 / 55'],
-                ['Ceremonial Matcha', 'Ice only', 62000],
-                ['Ube Matcha', 'Ice only', 73000],
-                ['Ceremonial Cloud Matcha', 'Hot / Ice', 70000],
-                ['Hojicha Latte', 'Ice only', 58000],
+                ['Usucha', 'Hot/Ice', 52000, '52/55'],
+                ['Ceremonial Matcha', 'Ice Only', 62000],
+                ['Ube Matcha', 'Ice Only', 73000],
+                ['Ceremonial Cloud Matcha', 'Hot/Ice', 70000],
+                ['Hojicha Latte', 'Ice Only', 58000],
                 ['Alt Milk', '', 8000, 'Oat 8 · Soy 10'],
             ],
             'Others' => [
-                ['Chocolate', 'Hot / Ice', 35000, '35 / 38'],
-                ['Choco-Nut Cloud', 'Ice only', 43000],
+                ['Chocolate', 'Hot/Ice', 35000, '35/38'],
+                ['Choco-Nut Cloud', 'Ice Only', 43000],
                 ['Cascara Fizz', 'Ice', 33000],
-                ['Mineral Water', 'Mineral bottle', 10000],
+                ['Mineral Water', 'Mineral Bottle', 10000],
             ],
             'Pastry by BRAUD' => [
                 ['Plain Croissant', '', 30000],
@@ -256,7 +256,26 @@ function add_printed_menu(PDO $pdo): void
     }
 
     $set = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-    $set->execute(['menu_note', 'Prices in thousands of rupiah, exclusive of 10% tax and 2.5% service charge.']);
-    $set->execute(['menu_story', "Every selection begins with thoughtful choices of ingredients and products that we believe are worth sharing. Our classic coffee-based beverages are made using coffee beans from Two Hands Full, a specialty coffee roastery based in Bandung.\n\nFor our matcha selection, we use ceremonial-grade matcha as the foundation of both our traditional and fusion creations.\n\nAlongside our beverages, we have chosen BRAUD as our pastry partner, offering a selection of pastries to accompany your everyday coffee and matcha moments.\n\nWe believe that a good experience comes from the little things — carefully chosen ingredients, good products, and thoughtful preparation."]);
+    $set->execute(['menu_note', 'All prices are exclusive of 10% tax and 2.5% service charge.']);
+    $set->execute(['menu_story', "every selection begins with thoughtful choices of ingredients and products that we believe are worth sharing. Our classic coffee-based beverages are made using coffee beans from Two Hands Full, a specialty coffee roastery based in Bandung.\n\nFor our matcha selection, we use ceremonial-grade matcha as the foundation of both our traditional and fusion creations.\n\nAlongside our beverages, we have chosen BRAUD as our pastry partner, offering a selection of pastries to accompany your everyday coffee and matcha moments.\n\nWe believe that a good experience comes from the little things — carefully chosen ingredients, good products, and thoughtful preparation."]);
+    $pdo->exec('COMMIT');
+}
+
+/** Matches the wording of an already loaded menu to the printed card. Only untouched starter text is changed. */
+function match_printed_menu(PDO $pdo): void
+{
+    $pdo->exec('BEGIN IMMEDIATE');
+    $swap = function (string $table, string $column, array $pairs) use ($pdo): void {
+        $change = $pdo->prepare("UPDATE $table SET $column = ? WHERE $column = ?");
+        foreach ($pairs as $old => $new) $change->execute([$new, $old]);
+    };
+    $swap('menu_items', 'name', ['Sanōma Aren Latte' => 'Sanoma Aren Latte', 'Sanōma Cloud Latte' => 'Sanoma Cloud Latte']);
+    $swap('menu_items', 'description', ['Single / Double' => 'Single/Double', 'Hot / Ice' => 'Hot/Ice', 'Ice only' => 'Ice Only',
+        'Hand drip' => 'Hand Drip', 'Mineral bottle' => 'Mineral Bottle']);
+    $swap('menu_items', 'price_label', ['27 / 29' => '27/29', '36 / 38' => '36/38', '48 / 51' => '48/51', '52 / 55' => '52/55', '35 / 38' => '35/38']);
+    $swap('settings', 'value', ['Prices in thousands of rupiah, exclusive of 10% tax and 2.5% service charge.'
+        => 'All prices are exclusive of 10% tax and 2.5% service charge.']);
+    $pdo->exec("UPDATE settings SET value = 'every' || substr(value, 6) WHERE key = 'menu_story' AND value LIKE 'Every selection begins%'");
+    $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('menu_wording', '1')");
     $pdo->exec('COMMIT');
 }

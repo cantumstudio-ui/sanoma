@@ -87,6 +87,10 @@ function db(): PDO
         require_once __DIR__ . '/schema.php';
         add_printed_menu($pdo);
     }
+    if (!$pdo->query("SELECT 1 FROM settings WHERE key = 'menu_wording'")->fetch()) {
+        require_once __DIR__ . '/schema.php';
+        match_printed_menu($pdo);
+    }
     return $pdo;
 }
 
