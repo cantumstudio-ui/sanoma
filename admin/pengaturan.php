@@ -121,10 +121,11 @@ show_error($error);
         <?php foreach (['tentang' => 'About', 'booking' => 'Booking', 'store' => 'Store', 'press' => 'Press', 'blog' => 'Journal', 'events' => 'Events'] as $k => $label) switch_field("show_$k", "Show the $label page", $values["show_$k"] === '1') ?>
     </section>
 
-    <section class="card"><h2>About page</h2>
+    <section class="card" id="about"><h2>About page</h2>
         <?php text_field('about_title', 'Heading (optional)', $values['about_title']) ?>
-        <?php photo_field('about_photo', 'Photo', $values['about_photo'] ?: null) ?>
-        <div class="field"><label for="about">Your story</label><textarea id="about" name="about" rows="8"><?= e($values['about']) ?></textarea></div>
+        <?php photo_field('about_photo', 'First photo of the slider', $values['about_photo'] ?: null) ?>
+        <p class="hint">The other photos come from <a href="<?= url('admin/content.php?type=slides') ?>">Slides</a>.</p>
+        <div class="field"><label for="about">Your story</label><textarea id="about" name="about" rows="8"><?= e($error ? $values['about'] : about_text()) ?></textarea><small>Shown on the About page. A blank line starts a new paragraph.</small></div>
     </section>
 
     <section class="card"><h2>Menu page</h2>

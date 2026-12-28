@@ -192,6 +192,14 @@ function ordered_categories(array $names): array
     return $names;
 }
 
+/** The About story. Until one is written in Settings, visitors get the closing words of the printed menu. */
+function about_text(): string
+{
+    $text = trim(setting('about'));
+    if ($text !== '' && !str_contains($text, 'Tell your story here') && !str_contains($text, 'Ceritakan kisah toko kamu')) return $text;
+    return "Sanōma is a coffee and matcha bar.\n\nWe believe that a good experience comes from the little things — carefully chosen ingredients, good products, and thoughtful preparation.";
+}
+
 function rupiah(int $n): string { return 'Rp ' . number_format($n, 0, ',', '.'); }
 
 /** Menu prices follow the printed menu: in thousands, unless the item has its own price text. */

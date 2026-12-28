@@ -4,10 +4,17 @@ declare(strict_types=1);
 function admin_start(string $title, string $active = '', bool $bare = false): void
 {
     $me = $bare ? null : current_user();
-    $nav = ['index' => 'Overview', 'sales' => 'Daily report', 'expenses' => 'Expenses', 'schedule' => 'Schedule',
-        'content.php?type=slides' => 'Slides', 'menu' => 'Menu', 'qr' => 'QR code', 'bookings' => 'Bookings', 'content.php?type=products' => 'Store', 'content.php?type=press' => 'Press', 'blog' => 'Journal', 'content.php?type=events' => 'Events', 'links' => 'Bio links', 'team' => 'Accounts', 'pengaturan' => 'Settings'];
-    if ($me && $me['role'] !== 'owner') unset($nav['team']);
-    if ($me && $me['role'] === 'staff') $nav = ['schedule' => 'Schedule'];
+    // Grouped by the job they are for; the empty name is the group without a heading.
+    $groups = [
+        '' => ['index' => 'Overview'],
+        'Daily work' => ['sales' => 'Daily report', 'expenses' => 'Expenses', 'schedule' => 'Schedule', 'bookings' => 'Bookings'],
+        'Menu' => ['menu' => 'Menu', 'qr' => 'QR code'],
+        'Website' => ['content.php?type=slides' => 'Slides', 'pengaturan.php#about' => 'About page', 'content.php?type=products' => 'Store',
+            'content.php?type=press' => 'Press', 'blog' => 'Journal', 'content.php?type=events' => 'Events', 'links' => 'Bio links'],
+        'Shop' => ['team' => 'Accounts', 'pengaturan' => 'Settings'],
+    ];
+    if ($me && $me['role'] !== 'owner') unset($groups['Shop']['team']);
+    if ($me && $me['role'] === 'staff') $groups = ['' => ['schedule' => 'Schedule']];
     $flash = flash();
     header('Cache-Control: no-store');
     header('X-Frame-Options: DENY');
@@ -29,8 +36,13 @@ function admin_start(string $title, string $active = '', bool $bare = false): vo
 <aside>
     <a class="logo" href="<?= url('admin/index.php') ?>" aria-label="Sanōma dashboard"></a>
     <nav>
-        <?php foreach ($nav as $key => $label): ?>
-            <a href="<?= url('admin/' . (str_contains($key, '.php') ? $key : "$key.php")) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+        <?php foreach ($groups as $group => $links): ?>
+            <div class="group"<?php if ($group !== ''): ?> role="group" aria-label="<?= $group ?>"<?php endif ?>>
+                <?php if ($group !== ''): ?><p aria-hidden="true"><?= $group ?></p><?php endif ?>
+                <?php foreach ($links as $key => $label): ?>
+                    <a href="<?= url('admin/' . (str_contains($key, '.php') ? $key : "$key.php")) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+                <?php endforeach ?>
+            </div>
         <?php endforeach ?>
     </nav>
     <div class="foot">

@@ -23,10 +23,11 @@
         play.textContent = on ? 'Pause' : 'Play';
     };
     controls.hidden = false;
-    // Swipe on phones. Listens on the page because the logo and text lie over the photos.
+    // Swipe on phones. On the home page it listens everywhere because the logo and text lie over the photos.
+    const area = box.closest('.cover-screen') ? document : box;
     let from = null;
-    document.addEventListener('touchstart', (ev) => { from = ev.touches[0]; }, { passive: true });
-    document.addEventListener('touchend', (ev) => {
+    area.addEventListener('touchstart', (ev) => { from = ev.touches[0]; }, { passive: true });
+    area.addEventListener('touchend', (ev) => {
         if (!from) return;
         const dx = ev.changedTouches[0].clientX - from.clientX;
         const dy = ev.changedTouches[0].clientY - from.clientY;

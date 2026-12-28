@@ -12,6 +12,17 @@ function public_pages(): array
     return $pages;
 }
 
+/** A description of its own for each main page, naming the place for local searches. */
+function page_description(string $active): string
+{
+    $name = setting('site_name') . ' ' . setting('tagline');
+    return match ($active) {
+        'menu' => "Menu and prices at $name, Kota Wisata, Bogor: coffee, ceremonial-grade matcha, and pastry by BRAUD.",
+        'booking' => "Book a table at $name, North CBD Kota Wisata, Ciangsana, Bogor.",
+        default => "$name in North CBD Kota Wisata, Ciangsana, Gunung Putri, Bogor. " . setting('description'),
+    };
+}
+
 function social_links(): array
 {
     $ig = ltrim(setting('instagram'), '@');
@@ -44,7 +55,9 @@ function page_start(string $title, string $active = '', string $theme = 'paper',
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title><?= e($title ? "$title — $site" : "$site — " . setting('tagline')) ?></title>
-<meta name="description" content="<?= e($description ?: setting('description')) ?>">
+<meta name="description" content="<?= e($description ?: page_description($active)) ?>">
+<?php require_once __DIR__ . '/seo.php';
+seo_head($title ? "$title — $site" : "$site — " . setting('tagline'), $active, $description ?: page_description($active)); ?>
 <link rel="icon" href="<?= asset('assets/img/favicon.png') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/site.css') ?>">
 <style><?= accent_style() ?></style>
