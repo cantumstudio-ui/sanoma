@@ -112,7 +112,7 @@
 
     // Picking another date loads what was saved for it.
     const date = document.querySelector('[data-day]');
-    date.addEventListener('change', () => { if (date.value) location.href = date.dataset.day + date.value; });
+    date?.addEventListener('change', () => { if (date.value) location.href = date.dataset.day + date.value; });
 
     let wide = 0;
     new ResizeObserver(([entry]) => {

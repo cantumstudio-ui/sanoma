@@ -1,6 +1,25 @@
 <?php
 declare(strict_types=1);
 
+const NAV_ICONS = [
+    'index' => 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    'sales' => 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    'expenses' => 'M3 6h18v13H3zM3 10h18M7 15h4',
+    'schedule' => 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5',
+    'bookings' => 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM9 8h6M9 12h6',
+    'menu' => 'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 9h2a3 3 0 010 6h-2M8 2v3M12 2v3',
+    'qr' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2',
+    'content.php?type=slides' => 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',
+    'pengaturan.php#about' => 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5',
+    'content.php?type=products' => 'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',
+    'content.php?type=press' => 'M4 5h13v15H6a2 2 0 01-2-2zM17 9h3v9a2 2 0 01-2 2M7 9h7M7 13h7M7 17h4',
+    'blog' => 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+    'content.php?type=events' => 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z',
+    'links' => 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1',
+    'team' => 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M22 21a7 7 0 00-5-6.700',
+    'pengaturan' => 'M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1M16 4v4M10 10v4M18 16v4',
+];
+
 function admin_start(string $title, string $active = '', bool $bare = false): void
 {
     $me = $bare ? null : current_user();
@@ -40,7 +59,7 @@ function admin_start(string $title, string $active = '', bool $bare = false): vo
             <div class="group"<?php if ($group !== ''): ?> role="group" aria-label="<?= $group ?>"<?php endif ?>>
                 <?php if ($group !== ''): ?><p aria-hidden="true"><?= $group ?></p><?php endif ?>
                 <?php foreach ($links as $key => $label): ?>
-                    <a href="<?= url('admin/' . (str_contains($key, '.php') ? $key : "$key.php")) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+                    <a href="<?= url('admin/' . (str_contains($key, '.php') ? $key : "$key.php")) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= NAV_ICONS[$key] ?>"/></svg><?= $label ?></a>
                 <?php endforeach ?>
             </div>
         <?php endforeach ?>
