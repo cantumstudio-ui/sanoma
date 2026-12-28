@@ -8,7 +8,7 @@ $count = fn(string $sql) => (int) q($sql)->fetchColumn();
 admin_start('Overview', 'index');
 ?>
 <div class="stats">
-    <a href="<?= url('admin/sales.php') ?>"><strong><?= e(rupiah($count("SELECT COALESCE(SUM(cash + qris + card + transfer), 0) FROM daily_sales WHERE date = '" . date('Y-m-d') . "'"))) ?></strong>Sales today</a>
+    <a href="<?= url('admin/sales.php') ?>"><strong class="money"><?= e(rupiah($count("SELECT COALESCE(SUM(cash + qris + card + transfer), 0) FROM daily_sales WHERE date = '" . date('Y-m-d') . "'"))) ?></strong>Sales today</a>
     <a href="<?= url('admin/bookings.php') ?>"><strong><?= $count('SELECT COUNT(*) FROM bookings WHERE confirmed = 0') ?></strong>New bookings</a>
     <a href="<?= url('admin/menu.php') ?>"><strong><?= $count('SELECT COUNT(*) FROM menu_items') ?></strong>Menu</a>
     <a href="<?= url('admin/menu.php') ?>"><strong><?= $count('SELECT COUNT(*) FROM menu_items WHERE available = 0') ?></strong>Sold out</a>
