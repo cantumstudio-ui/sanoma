@@ -19,13 +19,6 @@ $maps = safe_link(setting('maps_url'));
             <?php foreach ($photos as $n => $file): ?>
                 <figure class="slide<?= $n ? '' : ' on' ?>"><img src="<?= e(photo_url($file)) ?>" alt="Inside <?= e(setting('site_name')) ?>"<?= $n ? ' loading="lazy"' : '' ?>></figure>
             <?php endforeach ?>
-            <?php if (count($photos) > 1): ?>
-                <div class="controls" hidden>
-                    <button type="button" data-step="-1" aria-label="Previous photo">‹</button>
-                    <button type="button" data-play>Pause</button>
-                    <button type="button" data-step="1" aria-label="Next photo">›</button>
-                </div>
-            <?php endif ?>
             </div>
         </div>
     <?php else: ?>

@@ -17,13 +17,6 @@ page_start('', '', 'photo');
                 <?php if ($slide['title'] !== '' || $link): ?><figcaption><?php if ($link): ?><a href="<?= e($link) ?>"><?= e($slide['title'] ?: 'More') ?> →</a><?php else: ?><?= e($slide['title']) ?><?php endif ?></figcaption><?php endif ?>
             </figure>
         <?php endforeach ?>
-        <?php if (count($slides) > 1): ?>
-            <div class="controls" hidden>
-                <button type="button" data-step="-1" aria-label="Previous photo">‹</button>
-                <button type="button" data-play>Pause</button>
-                <button type="button" data-step="1" aria-label="Next photo">›</button>
-            </div>
-        <?php endif ?>
         </div>
     <?php elseif ($hero): ?>
         <div class="hero" style="background-image:url('<?= e(photo_url($hero)) ?>')"></div>
