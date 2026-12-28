@@ -60,5 +60,6 @@ function bio_text(array $link): string
     <?php endforeach ?>
     </ul>
 </main>
+<footer class="bio-credit">Development by Cantum Studio</footer>
 </body>
 </html>

@@ -43,6 +43,11 @@ function has_price_label(PDO $pdo): bool
     return (bool) $pdo->query("SELECT 1 FROM pragma_table_info('menu_items') WHERE name = 'price_label'")->fetch();
 }
 
+function has_roles(PDO $pdo): bool
+{
+    return (bool) $pdo->query("SELECT 1 FROM pragma_table_info('users') WHERE name = 'role'")->fetch();
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -90,6 +95,10 @@ function db(): PDO
     if (!$pdo->query("SELECT 1 FROM settings WHERE key = 'menu_wording'")->fetch()) {
         require_once __DIR__ . '/schema.php';
         match_printed_menu($pdo);
+    }
+    if (!has_roles($pdo)) {
+        require_once __DIR__ . '/schema.php';
+        add_back_office($pdo);
     }
     return $pdo;
 }
@@ -245,12 +254,40 @@ function is_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
 function has_user(): bool { return (bool) q('SELECT 1 FROM users LIMIT 1')->fetch(); }
 
-function logged_in(): bool { return !empty($_SESSION['uid']); }
+/** Ties a session to one password, so deleting an account or resetting its password signs it out. */
+function session_stamp(string $passwordHash): string { return substr(hash('sha256', $passwordHash), 0, 16); }
 
-function require_login(): void
+/** The signed in account, read fresh on every request. Its role is owner, admin or staff. */
+function current_user(): ?array
+{
+    static $cache = [];
+    if (empty($_SESSION['uid'])) return null;
+    $key = $_SESSION['uid'] . ':' . ($_SESSION['stamp'] ?? '');
+    if (array_key_exists($key, $cache)) return $cache[$key];
+    $u = q('SELECT * FROM users WHERE id = ?', [$_SESSION['uid']])->fetch();
+    if (!$u || !hash_equals(session_stamp($u['password']), (string) ($_SESSION['stamp'] ?? ''))) return $cache[$key] = null;
+    // The first account ever created owns the shop.
+    if ((int) $u['id'] === (int) q('SELECT MIN(id) FROM users')->fetchColumn()) $u['role'] = 'owner';
+    return $cache[$key] = $u;
+}
+
+function logged_in(): bool { return current_user() !== null; }
+
+/** Owner or admin. Staff accounts can only read the schedule. */
+function is_admin(): bool { return in_array(current_user()['role'] ?? '', ['owner', 'admin'], true); }
+
+/** Every dashboard page is for admins unless it says staff may open it. */
+function require_login(bool $staffToo = false): void
 {
     if (!has_user()) redirect('admin/setup.php');
     if (!logged_in()) redirect('admin/login.php');
+    if (!$staffToo && !is_admin()) redirect('admin/schedule.php');
+}
+
+function require_owner(): void
+{
+    require_login();
+    if (current_user()['role'] !== 'owner') { flash('Only the owner can manage accounts.', 'err'); redirect('admin/index.php'); }
 }
 
 function flash(?string $msg = null, string $type = 'ok'): ?array
@@ -386,7 +423,7 @@ function qa_list(string $json): array
 /* ---------- site lock ---------- */
 // Visitors see the maintenance screen; the dashboard and a logged in admin are not affected.
 // With a lock password set, visitors who type it get in. Changing the password locks them out again.
-if (PHP_SAPI !== 'cli' && basename(dirname((string) $_SERVER['SCRIPT_FILENAME'])) !== 'admin' && !logged_in() && setting('lock') === '1') {
+if (PHP_SAPI !== 'cli' && basename(dirname((string) $_SERVER['SCRIPT_FILENAME'])) !== 'admin' && !is_admin() && setting('lock') === '1') {
     $hash = setting('lock_password');
     if ($hash !== '' && hash_equals($hash, (string) ($_SESSION['unlocked'] ?? ''))) return;
     $wrong = false;

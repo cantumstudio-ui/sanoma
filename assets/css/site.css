@@ -303,3 +303,61 @@ body.bio { padding-bottom: env(safe-area-inset-bottom); }
 .lock-form input { font: inherit; min-height: 48px; padding: .5rem 1rem; border: 2px solid currentColor; background: transparent; color: inherit; }
 .lock-form p { flex-basis: 100%; }
 .lock h1 { font-size: clamp(1.75rem, 6vw, 2.75rem); line-height: 1.15; text-transform: uppercase; letter-spacing: -.04em; }
+
+/* ---------- footer credit: in the sidebar on wide screens, under the page on phones ---------- */
+.made { font-size: .75rem; opacity: .8; }
+.credit { display: none; }
+@media (max-width: 760px) {
+    .theme-paper .credit { display: block; padding: 1rem 1.5rem 1.25rem; font-size: .75rem; text-align: center; color: var(--muted); }
+    body:has(.card-menu) .credit { display: none; }
+}
+
+/* ---------- booking: an open reservation book. Paper stays paper in dark mode. ---------- */
+.content.reserve { display: grid; align-items: center; justify-items: center; padding: 2rem 2vw; }
+.book { display: grid; grid-template-columns: 1fr 1fr; width: min(58rem, 100%); padding: .75rem; background: var(--brand); border-radius: 6px 16px 16px 6px; box-shadow: 0 24px 50px -24px rgb(0 0 0 / .55); perspective: 110rem; }
+.leaf { position: relative; min-width: 0; padding: 2.25rem 2rem; background: #efebe2; color: #1d1c1b; color-scheme: light; }
+/* The gutter: both pages bend into the spine. */
+.leaf.left { border-radius: 4px 0 0 4px; background-image: linear-gradient(270deg, rgb(0 0 0 / .2), rgb(0 0 0 / .05) 1.25rem, transparent 3.5rem); display: flex; flex-direction: column; gap: 1.25rem; text-align: center; align-items: center; }
+.leaf.right { border-radius: 0 4px 4px 0; background-image: linear-gradient(90deg, rgb(0 0 0 / .2), rgb(0 0 0 / .05) 1.25rem, transparent 3.5rem); transform-origin: left center; animation: open-page .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes open-page { from { transform: rotateY(-70deg); filter: brightness(.75); } to { transform: none; filter: none; } }
+.leaf-logo { width: 8.5rem; color: #6d1e1b; }
+.leaf h1, .leaf h2 { font-size: 1.125rem; text-transform: uppercase; letter-spacing: .18em; line-height: 1.3; color: #6d1e1b; }
+.leaf h2 { text-align: center; margin-bottom: 1.25rem; }
+.leaf p { font-size: .875rem; }
+.leaf.left dl { font-size: .8125rem; }
+.leaf.left dt { font-weight: 700; text-transform: uppercase; margin-top: 1rem; }
+.leaf.left .art-hand { margin: auto auto 0; }
+
+.entry { display: grid; gap: 1.125rem; }
+.entry label { display: grid; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #4a4743; min-width: 0; }
+.entry .sr { width: 1px; }
+.entry .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1.125rem; }
+/* Fields are lines to write on, in blue-black ink. */
+.entry input, .entry textarea { font: italic 1.0625rem/2 "Roboto Mono", monospace; text-transform: none; letter-spacing: 0; width: 100%; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid rgb(29 28 27 / .55); border-radius: 0; background: transparent; color: #1f2d5a; padding: 0 .25rem; }
+.entry textarea { resize: vertical; background: repeating-linear-gradient(transparent 0 calc(2em - 1px), rgb(29 28 27 / .4) calc(2em - 1px) 2em); background-attachment: local; border-bottom: 0; min-height: 6em; }
+.entry input:focus-visible, .entry textarea:focus-visible { outline: 0; background-color: rgb(109 30 27 / .08); box-shadow: inset 0 -3px 0 #6d1e1b; }
+.sign { justify-self: end; min-height: 48px; padding: 0 1.5rem; font: 700 .875rem "Roboto Mono", monospace; text-transform: uppercase; letter-spacing: .08em; border: 0; border-radius: 999px; background: #6d1e1b; color: #efe1bf; cursor: pointer; }
+.sign:hover { background: #541614; }
+.slipped { border-left: 4px solid #6d1e1b; padding: .25rem .75rem; margin-bottom: 1rem; font-weight: 700; color: #6d1e1b; }
+
+.slip { display: grid; gap: 1.25rem; justify-items: center; text-align: center; }
+.slip h2 { margin: 0; }
+.slip dl { display: grid; grid-template-columns: auto 1fr; width: 100%; text-align: left; }
+.slip dt, .slip dd { border-bottom: 1px solid rgb(29 28 27 / .4); padding: .5rem .25rem; }
+.slip dt { font-size: .75rem; font-weight: 700; text-transform: uppercase; align-self: stretch; display: flex; align-items: end; }
+.slip dd { font-style: italic; color: #1f2d5a; overflow-wrap: anywhere; }
+.stamp { border: 3px double #6d1e1b; color: #6d1e1b; padding: .25rem 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .2em; rotate: -6deg; animation: stamp .35s ease-in .8s both; }
+@keyframes stamp { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
+
+/* One page at a time: the book opens downwards. */
+@media (max-width: 980px) {
+    .book { grid-template-columns: minmax(0, 1fr); width: min(34rem, 100%); border-radius: 12px; }
+    .leaf { padding: 1.75rem 1.25rem; }
+    .leaf.left { border-radius: 4px 4px 0 0; background-image: linear-gradient(0deg, rgb(0 0 0 / .18), transparent 2rem); }
+    .leaf.right { border-radius: 0 0 4px 4px; background-image: linear-gradient(180deg, rgb(0 0 0 / .18), transparent 2rem); animation: none; }
+    .leaf.left .art-hand, .leaf.left dl { display: none; }
+}
+@media (max-width: 760px) {
+    .content.reserve { padding: .5rem .75rem 1rem; }
+}
+.bio-credit { padding: 0 1.5rem 1.5rem; font-size: .75rem; text-align: center; color: var(--muted); }

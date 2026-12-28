@@ -3,7 +3,11 @@ declare(strict_types=1);
 
 function admin_start(string $title, string $active = '', bool $bare = false): void
 {
-    $nav = ['index' => 'Overview', 'content.php?type=slides' => 'Slides', 'menu' => 'Menu', 'qr' => 'QR code', 'bookings' => 'Bookings', 'content.php?type=products' => 'Store', 'content.php?type=press' => 'Press', 'blog' => 'Journal', 'content.php?type=events' => 'Events', 'links' => 'Bio links', 'pengaturan' => 'Settings'];
+    $me = $bare ? null : current_user();
+    $nav = ['index' => 'Overview', 'sales' => 'Daily report', 'expenses' => 'Expenses', 'schedule' => 'Schedule',
+        'content.php?type=slides' => 'Slides', 'menu' => 'Menu', 'qr' => 'QR code', 'bookings' => 'Bookings', 'content.php?type=products' => 'Store', 'content.php?type=press' => 'Press', 'blog' => 'Journal', 'content.php?type=events' => 'Events', 'links' => 'Bio links', 'team' => 'Accounts', 'pengaturan' => 'Settings'];
+    if ($me && $me['role'] !== 'owner') unset($nav['team']);
+    if ($me && $me['role'] === 'staff') $nav = ['schedule' => 'Schedule'];
     $flash = flash();
     header('Cache-Control: no-store');
     header('X-Frame-Options: DENY');
@@ -38,7 +42,7 @@ function admin_start(string $title, string $active = '', bool $bare = false): vo
 <main id="main">
     <?php if ($bare): ?><div class="logo"></div><?php endif ?>
     <h1><?= e($title) ?></h1>
-    <?php if (!$bare && setting('lock') === '1'): ?><p class="flash err">The website is locked. <a href="<?= url('admin/pengaturan.php#lock') ?>">Change site lock</a></p><?php endif ?>
+    <?php if (!$bare && is_admin() && setting('lock') === '1'): ?><p class="flash err">The website is locked. <a href="<?= url('admin/pengaturan.php#lock') ?>">Change site lock</a></p><?php endif ?>
     <?php if ($flash): ?><p class="flash <?= e($flash[0]) ?>" role="status"><?= e($flash[1]) ?></p><?php endif ?>
 <?php
 }
@@ -60,6 +64,16 @@ function admin_end(): void
 </html>
 <?php
 }
+
+/** A real calendar date in Y-m-d, or the fallback. */
+function valid_date(mixed $value, string $fallback): string
+{
+    $d = is_string($value) ? DateTime::createFromFormat('!Y-m-d', $value) : false;
+    return $d && $d->format('Y-m-d') === $value ? $value : $fallback;
+}
+
+/** Column in daily_sales => label. */
+const PAYMENTS = ['cash' => 'Cash', 'qris' => 'QRIS', 'card' => 'Debit/Credit card', 'transfer' => 'Bank transfer'];
 
 function show_error(string $error): void
 {

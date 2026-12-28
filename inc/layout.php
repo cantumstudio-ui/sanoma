@@ -83,6 +83,7 @@ function page_start(string $title, string $active = '', string $theme = 'paper',
         <p><?= e(setting('tagline')) ?></p>
         <p><?= nl2br(e(setting('hours'))) ?></p>
         <p><?php if ($maps): ?><a href="<?= e($maps) ?>" target="_blank" rel="noopener"><?= nl2br(e(setting('address'))) ?></a><?php else: ?><?= nl2br(e(setting('address'))) ?><?php endif ?></p>
+        <p class="made">Development by Cantum Studio</p>
         <?php if ($theme === 'photo' && setting('cta_label') !== ''): ?><p><a class="button" href="<?= url(setting('show_booking') === '1' ? 'booking.php' : 'menu.php') ?>"><?= e(setting('cta_label')) ?></a></p><?php endif ?>
         <?php if ($theme === 'photo' && social_links()): ?><p class="social"><?php foreach (social_links() as $label => $href): ?><a href="<?= e($href) ?>" target="_blank" rel="noopener"><?= $label ?></a><?php endforeach ?></p><?php endif ?>
     </div>
@@ -141,6 +142,7 @@ function page_end(): void
 {
     ?>
 </main>
+<footer class="credit">Development by Cantum Studio</footer>
 <script src="<?= asset('assets/js/site.js') ?>"></script>
 </body>
 </html>

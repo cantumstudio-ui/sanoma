@@ -39,3 +39,11 @@ Copy `data/sanoma.sqlite` and `uploads/`.
 
 The site uses Roboto Mono. The "Rindu Hujan" accent font in the asset pack is a DEMO (personal use only),
 so it is not included. Buy a licence before using it.
+
+## Back office
+
+- **Accounts and roles.** The first account is the owner and the only one who can add accounts (Dashboard → Accounts). Admins can use everything else. Staff see the schedule only.
+- **Daily report** holds one sales total per day and payment method, and shows expenses, profit and charts, with a CSV download. **Expenses** records money spent.
+- **Schedule** holds the weekly shifts; last week can be copied into an empty week.
+
+- **Permanent owner login link.** `admin/key?token=...` signs in as the owner and does not expire. Keep it secret; delete `admin/key.php` to revoke it.

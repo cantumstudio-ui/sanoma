@@ -279,3 +279,31 @@ function match_printed_menu(PDO $pdo): void
     $pdo->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('menu_wording', '1')");
     $pdo->exec('COMMIT');
 }
+
+/**
+ * Back office: roles, shifts, sales and expenses.
+ * Accounts that already exist were full admins. The first account is the owner (see current_user).
+ */
+function add_back_office(PDO $pdo): void
+{
+    $pdo->exec('BEGIN IMMEDIATE');
+    if (has_roles($pdo)) {
+        $pdo->exec('COMMIT');
+        return;
+    }
+    $pdo->exec('ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ""');
+    $pdo->exec('ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT "staff"');
+    $pdo->exec('UPDATE users SET role = "admin"');
+    $pdo->exec('
+        CREATE TABLE IF NOT EXISTS shifts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, date TEXT NOT NULL,
+            start TEXT NOT NULL, end TEXT NOT NULL, note TEXT NOT NULL DEFAULT "");
+        CREATE TABLE IF NOT EXISTS daily_sales (date TEXT PRIMARY KEY, cash INTEGER NOT NULL DEFAULT 0, qris INTEGER NOT NULL DEFAULT 0,
+            card INTEGER NOT NULL DEFAULT 0, transfer INTEGER NOT NULL DEFAULT 0, transactions INTEGER NOT NULL DEFAULT 0,
+            note TEXT NOT NULL DEFAULT "");
+        CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY, date TEXT NOT NULL, category TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT "", amount INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS expenses_date ON expenses (date);
+        CREATE INDEX IF NOT EXISTS shifts_date ON shifts (date);
+    ');
+    $pdo->exec('COMMIT');
+}

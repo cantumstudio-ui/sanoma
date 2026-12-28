@@ -12,6 +12,7 @@ if (is_post()) {
     if ($row && password_verify((string) ($_POST['password'] ?? ''), $row['password'])) {
         session_regenerate_id(true);
         $_SESSION['uid'] = $row['id'];
+        $_SESSION['stamp'] = session_stamp($row['password']);
         redirect('admin/index.php');
     }
     sleep(1); // slow down password guessing

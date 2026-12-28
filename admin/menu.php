@@ -128,7 +128,7 @@ if ($edit !== ''):
                 <input id="category" name="category" required list="cats" value="<?= e($item['category']) ?>" placeholder="Coffee, Matcha, Pastry…">
                 <datalist id="cats"><?php foreach ($categories as $c): ?><option value="<?= e($c) ?>"><?php endforeach ?></datalist>
             </div>
-            <div class="field"><label for="price">Price (Rp)</label><input type="number" id="price" name="price" required min="0" step="1" inputmode="numeric" value="<?= e((string) $item['price']) ?>"></div>
+            <div class="field"><label for="price">Price (Rp)</label><input type="number" id="price" name="price" required min="0" step="1" inputmode="numeric" value="<?= e((string) $item['price']) ?>"><?php if ($item['price_label'] !== ''): ?><small>The website shows the price text below instead. Change that too.</small><?php endif ?></div>
             <div class="field"><label for="sort">Order</label><input type="number" id="sort" name="sort" value="<?= (int) $item['sort'] ?>"><small>Lower numbers show first.</small></div>
         </div>
         <div class="field"><label for="price_label">Price text on the menu (optional)</label><input id="price_label" name="price_label" maxlength="60" value="<?= e($item['price_label']) ?>" placeholder="27/29"><small>Replaces the price on the website. Separate lines with " · ".</small></div>

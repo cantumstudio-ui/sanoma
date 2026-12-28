@@ -30,7 +30,8 @@ if (is_post()) {
         } elseif (strlen($new) < 8) {
             $error = 'Use at least 8 characters for the new password.';
         } else {
-            q('UPDATE users SET password = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+            q('UPDATE users SET password = ? WHERE id = ?', [$hash = password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+            $_SESSION['stamp'] = session_stamp($hash);
             session_regenerate_id(true);
             flash('Password changed.');
             redirect('admin/pengaturan.php');

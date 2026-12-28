@@ -4,9 +4,9 @@ require __DIR__ . '/inc/layout.php';
 
 $slug = is_string($_GET['slug'] ?? null) ? $_GET['slug'] : '';
 $post = q('SELECT * FROM posts WHERE slug = ?', [$slug])->fetch();
-if (setting('show_blog') !== '1' && !logged_in()) not_found();
+if (setting('show_blog') !== '1' && !is_admin()) not_found();
 // Drafts can be previewed by a logged in admin only.
-if (!$post || (!$post['published'] && !logged_in())) not_found();
+if (!$post || (!$post['published'] && !is_admin())) not_found();
 
 page_start($post['title'], 'blog', 'paper', $post['intro']);
 ?>
